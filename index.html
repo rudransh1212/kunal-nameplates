@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Number Plate Catalog</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .gallery-item {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .gallery-item:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <!-- Header -->
+    <header class="bg-white shadow-md sticky top-0 z-40">
+        <div class="container mx-auto px-4 sm:px-6 py-4 flex justify-between items-center">
+            <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Kunal Nameplates</h1>
+            <a href="admin.html" class="bg-gray-800 text-white font-semibold py-2 px-3 sm:px-4 rounded-lg hover:bg-gray-900 transition-colors duration-300 shadow-sm flex items-center text-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M18 8a6 6 0 11-12 0 6 6 0 0112 0zM7 8a3 3 0 116 0 3 3 0 01-6 0z" clip-rule="evenodd" />
+                  <path fill-rule="evenodd" d="M5.433 13.43A8 8 0 0118 17.5a.5.5 0 01-1 0 7 7 0 00-11.134-4.94.5.5 0 11-.866-.52z" clip-rule="evenodd" />
+                </svg>
+                <span class="hidden sm:inline ml-2">Admin Login</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="bg-gray-100 border-b">
+        <div class="container mx-auto px-4 sm:px-6 py-16 text-center">
+            <h2 class="text-3xl md:text-5xl font-extrabold text-gray-900 leading-tight">Premium Number Plates</h2>
+            <p class="mt-4 text-md md:text-lg text-gray-600 max-w-2xl mx-auto">Explore our exclusive collection of high-quality acrylic and steel number plates, crafted to perfection.</p>
+        </div>
+    </section>
+
+    <!-- Main Content: Catalog Display -->
+    <main id="catalog-container" class="container mx-auto px-4 sm:px-6 py-12">
+        <div class="text-center py-16">
+            <h2 class="text-3xl font-semibold text-gray-500 mb-4">Loading Catalog...</h2>
+            <p class="text-gray-400">Please wait a moment.</p>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white mt-12 border-t">
+        <div class="container mx-auto px-4 sm:px-6 py-4 text-center text-gray-600">
+            <p>&copy; 2025 Plate Masters. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Firebase SDKs -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // --- PASTE YOUR FIREBASE CONFIGURATION HERE ---
+        const firebaseConfig = {
+          apiKey: "AIzaSyAtuMB_MEPf866Ty2Me-MREvXJlx34l7a4",
+  authDomain: "numplate-a5ffb.firebaseapp.com",
+  projectId: "numplate-a5ffb",
+  storageBucket: "numplate-a5ffb.firebasestorage.app",
+  messagingSenderId: "1097213390129",
+  appId: "1:1097213390129:web:31801c696df63ff59d9410"
+        };
+        // ---------------------------------------------
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const categoriesCol = collection(db, 'categories');
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const catalogContainer = document.getElementById('catalog-container');
+            
+            function renderCatalog(categories) {
+                catalogContainer.innerHTML = ''; // Clear existing content
+
+                if (!categories || categories.length === 0) {
+                     catalogContainer.innerHTML = `
+                        <div class="text-center py-16">
+                            <h2 class="text-2xl sm:text-3xl font-semibold text-gray-500 mb-4">Our Catalog is Currently Empty</h2>
+                            <p class="text-gray-400">Please check back later to see our amazing number plates!</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                // Sort categories alphabetically
+                categories.sort((a, b) => a.name.localeCompare(b.name));
+
+                categories.forEach(category => {
+                    const categorySection = document.createElement('section');
+                    categorySection.className = 'mb-12';
+
+                    const categoryTitle = document.createElement('h2');
+                    categoryTitle.className = 'text-3xl md:text-4xl font-bold mb-6 pb-2 border-b-2 border-blue-200';
+                    categoryTitle.textContent = category.name;
+
+                    const galleryGrid = document.createElement('div');
+                    galleryGrid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-8';
+
+                    if (category.images && category.images.length > 0) {
+                        category.images.forEach(imgSrc => {
+                            const galleryItem = document.createElement('div');
+                            galleryItem.className = 'gallery-item bg-white rounded-lg overflow-hidden shadow-lg';
+                            
+                            const img = document.createElement('img');
+                            img.src = imgSrc;
+                            img.alt = `${category.name} - Image`;
+                            img.className = 'w-full h-56 sm:h-64 object-cover';
+                            img.onerror = () => { img.src = 'https://placehold.co/600x400/cccccc/ffffff?text=Image+Error'; };
+
+                            galleryItem.appendChild(img);
+                            galleryGrid.appendChild(galleryItem);
+                        });
+                    } else {
+                        const emptyState = document.createElement('p');
+                        emptyState.textContent = 'No photos in this category yet.';
+                        emptyState.className = 'text-gray-500 col-span-full';
+                        galleryGrid.appendChild(emptyState);
+                    }
+
+                    categorySection.appendChild(categoryTitle);
+                    categorySection.appendChild(galleryGrid);
+                    catalogContainer.appendChild(categorySection);
+                });
+            }
+
+            // Listen for real-time updates from Firestore
+            onSnapshot(categoriesCol, (snapshot) => {
+                const categories = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                renderCatalog(categories);
+            }, (error) => {
+                console.error("Error fetching catalog: ", error);
+                catalogContainer.innerHTML = `
+                    <div class="text-center py-16">
+                        <h2 class="text-2xl sm:text-3xl font-semibold text-red-500 mb-4">Could Not Load Catalog</h2>
+                        <p class="text-gray-400">There was an error connecting to the database. Please try again later.</p>
+                    </div>
+                `;
+            });
+        });
+    </script>
+</body>
+</html>
+
